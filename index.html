@@ -133,16 +133,16 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;background:url("dat
 </section>
 <section class="flat" id="apply">
 <h2>Apply to I2C</h2>
-<p>This prepares an email to the I2C team. Nothing is stored on this page.</p>
-<form id="f"><input id="n" placeholder="Full name" aria-label="Full name" required>
-<input id="e" type="email" placeholder="Email" aria-label="Email" required>
-<input id="o" placeholder="Organisation or institution" aria-label="Organisation">
-<select id="t" aria-label="I am a">
+<p>Send your application directly to the I2C team. We will reply to the email you provide.</p>
+<form id="f" action="https://formspree.io/f/YOUR_FORM_ID" method="POST"><input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true"><input id="n" name="name" placeholder="Full name" aria-label="Full name" required>
+<input id="e" name="email" type="email" placeholder="Email" aria-label="Email" required>
+<input id="o" name="organisation" placeholder="Organisation or institution" aria-label="Organisation">
+<select id="t" name="applicant_type" aria-label="I am a">
 </select>
-<select id="s" aria-label="Focus area">
+<select id="s" name="focus_area" aria-label="Focus area">
 </select>
-<textarea id="d" rows="4" placeholder="Describe your idea" aria-label="Your idea" required>
-</textarea><div><button class="btn">Prepare my application</button>
+<textarea id="d" name="idea" rows="4" placeholder="Describe your idea" aria-label="Your idea" required>
+</textarea><div><button class="btn" id="sb">Submit application</button>
 </div>
 <p id="out" role="status"></p>
 </form>
@@ -155,7 +155,7 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;background:url("dat
 </main>
 <footer id="contact">
 <h2>Contact</h2>
-<p><a class="btn" href="mailto:info@ssahei2c.com">info@ssahei2c.com</a>
+<p><a class="btn" href="mailto:info@ssahe.i2c.com">info@ssahe.i2c.com</a>
 <a class="btn" href="https://www.linkedin.com/company/108403575/" target="_blank" rel="noopener">LinkedIn</a>
 </p>
 <p>Sri Siddhartha Medical College &amp; Hospital, Agalakote, B.H. Road, Tumakuru 572107</p>
@@ -170,10 +170,13 @@ b.onclick=()=>{document.querySelectorAll('.tile').forEach(c=>c.setAttribute('ari
 b.onpointermove=e=>{const r=b.getBoundingClientRect();b.style.transform=`rotateY(${(e.clientX-r.left)/r.width*14-7}deg) rotateX(${7-(e.clientY-r.top)/r.height*14}deg)`};
 b.onpointerleave=()=>b.style.transform='';$('types').append(b)});
 document.querySelectorAll('#focus li').forEach(l=>$('s').add(new Option(l.textContent)));
-$('f').onsubmit=e=>{e.preventDefault();const body=`Name: ${$('n').value}\nEmail: ${$('e').value}\nOrganisation: ${$('o').value}\nI am: ${$('t').value}\nFocus: ${$('s').value}\n\n${$('d').value}`;
-const a=document.createElement('a');a.className='btn';a.textContent='Open email';a.target='_blank';a.href='mailto:info@ssahei2c.com?subject=I2C%20application&body='+encodeURIComponent(body);
-const c=document.createElement('button');c.type='button';c.className='btn';c.textContent='Copy details';c.onclick=()=>navigator.clipboard.writeText(body).then(()=>c.textContent='Copied').catch(()=>{$('d').value=body;c.textContent='Select and copy from the box'});
-$('out').replaceChildren('Your application is ready. ',a,c)};
+$('f').onsubmit=async e=>{e.preventDefault();const f=e.target,b=$('sb'),o=$('out');
+b.disabled=true;o.textContent='Sending…';
+try{const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});
+if(r.ok){o.textContent='Thank you! Your application has been sent. We will be in touch soon.';f.reset()}
+else{o.textContent='Something went wrong. Please try again or email info@ssahe.i2c.com.'}}
+catch(err){o.textContent='Network error. Please try again or email info@ssahe.i2c.com.'}
+b.disabled=false};
 try{
 const R=new THREE.WebGLRenderer({canvas:$('c'),alpha:true,antialias:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,.1,100);C.position.z=9;
 const O=new THREE.Group();S.add(O);
